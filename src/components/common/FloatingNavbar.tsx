@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { ShoppingBag, Menu, Search, X } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -10,10 +10,28 @@ type ActiveState = 'none' | 'menu' | 'search' | 'cart';
 export const FloatingNavbar: React.FC = () => {
     const [isScrolled, setIsScrolled] = useState(false);
     const [activeState, setActiveState] = useState<ActiveState>('none');
+    const containerRef = useRef<HTMLDivElement>(null);
 
     // Derived state overrides
     // When active, we want to force the pill to expand even if not scrolled
     const isExpanded = activeState !== 'none';
+
+    // Handle click outside to close
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+                setActiveState('none');
+            }
+        };
+
+        if (isExpanded) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isExpanded]);
 
     useEffect(() => {
         const ctx = gsap.context(() => {
@@ -36,21 +54,24 @@ export const FloatingNavbar: React.FC = () => {
     let containerClasses = "";
     if (activeState === 'none') {
         containerClasses = isScrolled
-            ? "max-w-[360px] sm:max-w-[420px] h-[64px] liquid-glass-bar px-6 sm:px-8 translate-y-2 rounded-full"
-            : "max-w-7xl h-[88px] bg-transparent border-transparent px-6 sm:px-12 translate-y-0 rounded-full";
+            ? "max-w-[360px] sm:max-w-[420px] h-[64px] liquid-glass-bar px-6 sm:px-8 translate-y-2 rounded-[2rem]"
+            : "max-w-7xl h-[88px] bg-transparent border-transparent px-6 sm:px-12 translate-y-0 rounded-[2rem]";
     } else if (activeState === 'search') {
-        containerClasses = "max-w-[500px] h-[64px] liquid-glass-bar px-6 sm:px-8 translate-y-2 rounded-full";
+        containerClasses = "max-w-[500px] h-[64px] liquid-glass-bar px-6 sm:px-8 translate-y-2 rounded-[2rem]";
     } else if (activeState === 'menu') {
-        containerClasses = "max-w-[90vw] sm:max-w-4xl h-[70vh] liquid-glass-bar px-8 py-8 translate-y-4 rounded-[2rem] sm:rounded-[3rem] items-start flex-col";
+        containerClasses = "max-w-[90vw] sm:max-w-4xl h-[70vh] liquid-glass-bar px-8 py-8 translate-y-4 rounded-[2rem] items-start flex-col";
     } else if (activeState === 'cart') {
-        containerClasses = "max-w-[90vw] sm:max-w-[450px] h-[80vh] liquid-glass-bar px-8 py-8 translate-y-4 rounded-[2rem] sm:rounded-[3rem] items-start flex-col ml-auto md:mr-12";
+        containerClasses = "max-w-[90vw] sm:max-w-[450px] h-[75vh] liquid-glass-bar px-8 py-6 translate-y-4 rounded-[2rem] items-start flex-col";
     }
 
     const iconOffsetClasses = (isScrolled || isExpanded) ? "scale-90" : "scale-100";
 
     return (
         <header className="fixed top-0 left-0 w-full z-50 flex justify-center pointer-events-none transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]">
-            <div className={`pointer-events-auto flex justify-between transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] w-full overflow-hidden ${containerClasses} ${activeState === 'none' || activeState === 'search' ? 'items-center' : ''}`}>
+            <div
+                ref={containerRef}
+                className={`pointer-events-auto flex justify-between transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] w-full overflow-hidden ${containerClasses} ${activeState === 'none' || activeState === 'search' ? 'items-center' : ''}`}
+            >
 
                 {/* TOP HEADER ROW INSIDE THE EXPANDED BOX */}
                 <div className={`flex items-center justify-between w-full h-[64px] shrink-0 transition-all duration-300`}>
@@ -131,11 +152,11 @@ export const FloatingNavbar: React.FC = () => {
                 </div>
 
                 {/* CART DRAWER CONTENT */}
-                <div className={`w-full flex-1 flex flex-col mt-4 transition-all duration-700 delay-100 ${activeState === 'cart' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 hidden'}`}>
-                    <div className="flex-1 overflow-y-auto hide-scrollbar pr-2">
-                        <h3 className="font-mono text-xs uppercase tracking-widest text-black/50 mb-6 border-b border-black/10 pb-4">Sua Sacola (2)</h3>
+                <div className={`w-full flex-1 flex flex-col mt-4 overflow-hidden transition-all duration-700 delay-100 ${activeState === 'cart' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8 hidden'}`}>
+                    <div className="flex-1 overflow-y-auto hide-scrollbar pr-2 min-h-0">
+                        <h3 className="font-mono text-xs uppercase tracking-widest text-black/50 mb-6 border-b border-black/10 pb-4">Sua Sacola (3)</h3>
 
-                        <div className="space-y-6">
+                        <div className="space-y-6 pb-4">
                             {/* Mock Cart Item 1 */}
                             <div className="flex gap-4 items-center">
                                 <div className="w-20 h-24 bg-black/5 rounded-lg overflow-hidden shrink-0">
@@ -159,13 +180,25 @@ export const FloatingNavbar: React.FC = () => {
                                     <p className="font-sans font-bold text-sm mt-2">R$ 5.800</p>
                                 </div>
                             </div>
+
+                            {/* Mock Cart Item 3 to enable scroll testing */}
+                            <div className="flex gap-4 items-center">
+                                <div className="w-20 h-24 bg-black/5 rounded-lg overflow-hidden shrink-0">
+                                    <img src="https://images.unsplash.com/photo-1617038220319-276d3cfabe19?q=80&w=200" className="w-full h-full object-cover" />
+                                </div>
+                                <div className="flex-1">
+                                    <p className="font-serif italic text-lg leading-tight">Blusa Seda Off-White</p>
+                                    <p className="font-mono text-xs text-black/50 mt-1">Tam P</p>
+                                    <p className="font-sans font-bold text-sm mt-2">R$ 2.400</p>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-black/10">
-                        <div className="flex justify-between items-center mb-6">
+                    <div className="shrink-0 mt-4 pt-4 border-t border-black/10">
+                        <div className="flex justify-between items-center mb-4">
                             <span className="font-mono text-xs uppercase tracking-widest text-black/60">Subtotal</span>
-                            <span className="font-sans font-bold text-xl">R$ 18.300</span>
+                            <span className="font-sans font-bold text-xl">R$ 20.700</span>
                         </div>
                         <button className="w-full bg-black text-white font-sans uppercase tracking-widest text-xs py-4 rounded-full hover:bg-black/80 transition-colors">
                             Finalizar Compra

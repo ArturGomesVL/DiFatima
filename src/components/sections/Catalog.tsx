@@ -7,8 +7,9 @@ gsap.registerPlugin(ScrollTrigger);
 const products = [
     { id: 1, type: 'Vestuário', title: 'Casaco de Seda Esculpido', price: 'R$ 4.200', img: 'https://images.unsplash.com/photo-1539008835657-9e8e9680c956?q=80&w=1000' },
     { id: 2, type: 'Alta Joalheria', title: 'Colar Fragmentação de Ouro', price: 'R$ 12.500', img: 'https://images.unsplash.com/photo-1599643477877-530eb83abc8e?q=80&w=1000' },
-    { id: 3, type: 'Vestuário', title: 'Vestido Cinetismo Preto', price: 'R$ 5.800', img: 'https://images.unsplash.com/photo-1515347619152-6b31c0e86b02?q=80&w=1000' },
-    { id: 4, type: 'Alta Joalheria', title: 'Anel Obsidiana', price: 'R$ 8.900', img: 'https://images.unsplash.com/photo-1605100804763-247f66126e28?q=80&w=1000' },
+    { id: 3, type: 'Alta Joalheria', title: 'Brinco Dourado com Cristais', price: 'R$ 100', img: '/products/brinco-dourado-cristais.png' },
+    { id: 4, type: 'Vestuário', title: 'Vestido Cinetismo Preto', price: 'R$ 5.800', img: 'https://images.unsplash.com/photo-1515347619152-6b31c0e86b02?q=80&w=1000' },
+    { id: 5, type: 'Alta Joalheria', title: 'Anel Obsidiana', price: 'R$ 8.900', img: 'https://images.unsplash.com/photo-1605100804763-247f66126e28?q=80&w=1000' },
 ];
 
 export const Catalog: React.FC = () => {
